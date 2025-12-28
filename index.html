@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9/D MEGA PORTAL | FULL MASTER V8</title>
+    <style>
+        :root {
+            --bg: #05060f; --glass: rgba(16, 18, 27, 0.96);
+            --neon-blue: #00f3ff; --neon-pink: #ff00e6; --neon-purple: #9d00ff;
+            --text-main: #ffffff; --border: rgba(255, 255, 255, 0.1);
+        }
+        * { box-sizing: border-box; transition: 0.3s; font-family: 'Inter', sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text-main); scroll-behavior: smooth; overflow-x: hidden; }
+        
+        /* --- Tasarım Bileşenleri --- */
+        .glass-card { background: var(--glass); border: 1px solid var(--border); border-radius: 20px; padding: 25px; margin-bottom: 20px; backdrop-filter: blur(15px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        
+        /* --- Giriş Ekranı --- */
+        #login-overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #1a1b25 0%, #000 100%); display: flex; justify-content: center; align-items: center; z-index: 10000; }
+        .login-card { background: #0f1016; padding: 40px; border-radius: 30px; border: 1px solid var(--neon-blue); text-align: center; width: 90%; max-width: 400px; box-shadow: 0 0 50px rgba(0, 243, 255, 0.2); }
+        
+        /* --- Menü ve Başlıklar --- */
+        h2 { color: var(--neon-blue); border-left: 5px solid var(--neon-pink); padding-left: 15px; text-transform: uppercase; margin: 30px 0 20px; letter-spacing: 1px; }
+        .menu-btn { position: fixed; top: 20px; left: 20px; z-index: 1001; background: var(--neon-blue); border: none; padding: 10px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+        .menu-btn span { width: 20px; height: 2px; background: #000; }
+
+        /* --- Sınıf Yönetimi Kartları --- */
+        .management-card { text-align: center; border-bottom: 4px solid var(--neon-blue); position: relative; overflow: hidden; }
+        .role-tag { font-size: 0.75rem; font-weight: bold; padding: 4px 12px; border-radius: 50px; margin-top: 10px; display: inline-block; background: var(--neon-purple); }
+
+        /* --- Tablolar --- */
+        .table-wrap { overflow-x: auto; border-radius: 15px; background: rgba(255,255,255,0.02); }
+        table { width: 100%; border-collapse: collapse; text-align: center; }
+        th { background: rgba(0, 243, 255, 0.1); color: var(--neon-blue); padding: 15px; font-size: 0.8rem; border-bottom: 2px solid var(--border); }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .t-teacher { color: var(--neon-pink); font-size: 0.7rem; display: block; font-weight: bold; }
+        
+        /* --- Dinamik Alanlar --- */
+        #main-content { display: none; padding: 80px 5% 40px; }
+        .somuncu-quote-box { text-align: center; font-size: 1.1rem; color: #ddd; padding: 20px; border: 1px solid var(--neon-purple); border-radius: 50px; background: rgba(157, 0, 255, 0.05); margin-bottom: 40px; }
+        .count-value { font-size: 1.8rem; font-weight: 900; color: var(--neon-blue); text-shadow: 0 0 15px var(--neon-blue); }
+        
+        input, textarea { width: 100%; padding: 14px; margin: 10px 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; border-radius: 12px; outline: none; }
+        .btn-action { width: 100%; padding: 15px; background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple)); border: none; color: white; font-weight: bold; border-radius: 12px; cursor: pointer; text-transform: uppercase; }
+        .btn-action:hover { transform: scale(1.02); box-shadow: 0 0 20px var(--neon-blue); }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <h1 style="color:var(--neon-blue); margin-bottom: 5px;">9/D MEGA PORTAL</h1>
+            <p style="color: #666; font-size: 0.8rem; margin-bottom: 25px;">SOMUNCUBABA ANADOLU LİSESİ</p>
+            <input type="text" id="log-name" placeholder="AD SOYAD (BÜYÜK HARF)">
+            <input type="password" id="log-no" placeholder="OKUL NUMARASI">
+            <button class="btn-action" onclick="handleLogin()">SİSTEME GİRİŞ</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="somuncu-quote-box" id="daily-quote">
+            "Niyet hayır, akıbet hayır." - Somuncu Baba
+        </div>
+
+        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+            <div>
+                <h1 id="welcome-text" style="margin:0; color:var(--neon-blue);">Yükleniyor...</h1>
+                <div id="temp" style="color:var(--neon-pink); font-weight:bold;">Aksaray ...°C</div>
+            </div>
+            <div style="text-align:right;">
+                <div id="clock" style="font-size:2rem; font-weight:bold; color:var(--neon-blue);">00:00:00</div>
+                <div id="date" style="color:#888;">01 Ocak 2025</div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="glass-card" style="border-top: 4px solid var(--neon-pink);">
+                <h3 style="margin-top:0; color:var(--neon-pink);">⏳ SIRADAKİ SINAV</h3>
+                <div id="exam-name" style="font-weight:bold; margin-bottom:10px;">--</div>
+                <div id="exam-timer" class="count-value">00G 00S 00D 00S</div>
+            </div>
+            <div class="glass-card" style="border-top: 4px solid var(--neon-purple);">
+                <h3 style="margin-top:0; color:var(--neon-purple);">🧹 GÜNÜN NÖBETÇİLERİ</h3>
+                <div id="nobetci-names" style="font-size:1.2rem; font-weight:bold; color:var(--neon-blue); margin-top:15px;">Yükleniyor...</div>
+            </div>
+        </div>
+
+        <h2>🏛️ Sınıf Yönetimi</h2>
+        <div class="grid">
+            <div class="glass-card management-card">
+                <div style="font-size:2.5rem;">👨‍🏫</div>
+                <div style="font-weight:bold; margin-top:10px;">Muhammed Emin Yumuşak</div>
+                <div class="role-tag">SINIF ÖĞRETMENİ</div>
+            </div>
+            <div class="glass-card management-card">
+                <div style="font-size:2.5rem;">👑</div>
+                <div style="font-weight:bold; margin-top:10px;">Yiğit Duha Özan</div>
+                <div class="role-tag" style="background:var(--neon-blue)">SINIF BAŞKANI</div>
+            </div>
+            <div class="glass-card management-card">
+                <div style="font-size:2.5rem;">⭐</div>
+                <div style="font-weight:bold; margin-top:10px;">Gülsüm Ecrin Bekmezci</div>
+                <div class="role-tag" style="background:var(--neon-pink)">BAŞKAN YARDIMCISI</div>
+            </div>
+        </div>
+
+        <div id="admin-panel" class="glass-card" style="display:none; border:2px solid var(--neon-pink);">
+            <h3 style="color:var(--neon-pink); margin-top:0;">🛠️ BAŞKANLIK YETKİ PANELİ</h3>
+            <div class="grid">
+                <div>
+                    <label>📢 Yeni Duyuru Yayınla:</label>
+                    <input type="text" id="new-announcement" placeholder="Duyuru metni...">
+                    <button class="btn-action" style="padding:10px" onclick="addNews()">YAYINLA</button>
+                </div>
+                <div>
+                    <label>🏆 Sınıfın Eni Anketi Başlat:</label>
+                    <input type="text" id="poll-category" placeholder="Örn: En Çalışkan Kim?">
+                    <button class="btn-action" style="padding:10px; background:var(--neon-purple)" onclick="openPoll()">ANKETİ AÇ</button>
+                </div>
+            </div>
+        </div>
+
+        <h2>📅 Haftalık Ders Programı</h2>
+        <div class="glass-card table-wrap">
+            <table id="schedule-table">
+                <thead>
+                    <tr><th>SAAT</th><th>PAZARTESİ</th><th>SALI</th><th>ÇARŞAMBA</th><th>PERŞEMBE</th><th>CUMA</th></tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+            </table>
+        </div>
+
+        <div class="grid">
+            <div class="glass-card">
+                <h3 style="color:var(--neon-blue)">📢 Sınıf Haberleri</h3>
+                <ul id="news-list" style="padding-left:15px; font-size:0.9rem; line-height:1.8;">
+                    <li>2. Yazılı süreci başladı.</li>
+                    <li>Sınıf temizliğine dikkat edelim.</li>
+                </ul>
+            </div>
+            <div class="glass-card">
+                <h3 style="color:var(--neon-purple)">🗳️ Sınıfın Enleri Anketi</h3>
+                <div id="poll-area">
+                    <p id="poll-status" style="color:#666;">Şu an aktif bir anket yok.</p>
+                </div>
+            </div>
+        </div>
+
+        <h2>📋 Sınav Takvimi (9. Sınıf)</h2>
+        <div class="glass-card table-wrap">
+            <table>
+                <thead><tr><th>TARİH</th><th>DERS SAATİ</th><th>SINAV ADI</th></tr></thead>
+                <tbody id="exam-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="color:var(--neon-pink)">📩 İstek & Şikayet Kutusu</h3>
+            <textarea id="msg-body" rows="3" placeholder="Başkanlara iletmek istediğiniz mesaj..."></textarea>
+            <button class="btn-action" onclick="sendMsg()">MESAJI GÖNDER</button>
+        </div>
+
+        <h2>👥 Sınıf Rehberi</h2>
+        <div class="glass-card table-wrap">
+            <table>
+                <thead><tr><th>NO</th><th>AD SOYAD</th><th>CİNSİYET</th><th>DURUM</th></tr></thead>
+                <tbody id="student-list-body"></tbody>
+            </table>
+        </div>
+
+        <div class="glass-card" style="border-left: 6px solid var(--neon-purple); margin-top:50px;">
+            <h3 style="color:var(--neon-purple); margin-top:0;">🥖 Somuncu Baba Maneviyatı</h3>
+            <p>"Güzel söz söyleyin, güzel düşünün." Sınıfımızda dürüstlük ve sevgi esastır. Başarı, edep ile birleştiğinde değer kazanır.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- VERİLER ---
+        const students = [
+            {n:840, a:"YIĞİT DUHA ÖZAN", c:"E", r:"BAŞKAN"},
+            {n:832, a:"GÜLSÜM ECRİN BEKMEZCİ", c:"K", r:"YARDIMCI"},
+            {n:200, a:"RAHMAN TEBER", c:"E"}, {n:796, a:"ABDULLAH CEYLAN", c:"E"},
+            {n:805, a:"BELİNAY SAVRAN", c:"K"}, {n:808, a:"YUSUF EMİN KÖKSAL", c:"E"},
+            {n:809, a:"MAHMUT EMİR İPEK", c:"E"}, {n:810, a:"MEHMET FATİH GÜNEŞ", c:"E"},
+            {n:813, a:"DÖNDÜ BEYZA ÇAĞLAYAN", c:"K"}, {n:814, a:"ALİ OSMAN ÖZKARA", c:"E"},
+            {n:815, a:"FATMA ERTEK", c:"K"}, {n:816, a:"ECRİN OK", c:"K"},
+            {n:817, a:"HATİCE YÜSRA HANLI", c:"K"}, {n:818, a:"EMİR ALİ SAVAŞ", c:"E"},
+            {n:819, a:"ALİ İHSAN KANLI", c:"E"}, {n:822, a:"TUĞÇE KILIÇER", c:"K"},
+            {n:823, a:"MEHMET AKİF YAŞA", c:"E"}, {n:824, a:"HATİCE SUNA UĞURLU", c:"K"},
+            {n:825, a:"YASİN ASLAN", c:"E"}, {n:827, a:"HİRA NUR KARA", c:"K"},
+            {n:828, a:"YAĞMUR NAZLI", c:"K"}, {n:829, a:"GÜLİSTAN SILA ÖZKAN", c:"K"},
+            {n:830, a:"ZEYNEP ÖZCAN", c:"K"}, {n:834, a:"BERAT CİĞERCİ", c:"E"},
+            {n:835, a:"NİDA YAĞMUR ÇELİKEL", c:"K"}, {n:837, a:"AHMET CANBERK CANATA", c:"E"},
+            {n:838, a:"ELİF ÇETİNKAYA", c:"K"}, {n:839, a:"ECEM NAS BİLGİN", c:"K"},
+            {n:842, a:"SABRİYE NUR AKAR", c:"K"}, {n:845, a:"YAREN DENİZ ASAL", c:"K"},
+            {n:847, a:"MERT OLGAN", c:"E"}, {n:848, a:"MUHAMMED MUSTAFA DALKILIÇ", c:"E"},
+            {n:850, a:"ECRİN NİDA KORKMAZ", c:"K"}, {n:864, a:"HÜSEYİN EREN ÇELİK", c:"E"},
+            {n:868, a:"BERAT EFE YALDIR", c:"E"}
+        ];
+
+        const lessons = [
+            ["08:30-09:10", "BYLJ G.ŞHN", "SAGL M.KTG", "TDE Y.ESR", "HZP E.AYT", "FZK C.AKP"],
+            ["09:20-10:00", "BYLJ G.ŞHN", "ADA D.AKÇ", "TDE Y.ESR", "HZP E.AYT", "FZK C.AKP"],
+            ["10:10-10:50", "İNGZ Ö.SMN", "KİMY D.ATŞ", "İNGZ Ö.SMN", "COĞ O.ADG", "TDE Y.ESR"],
+            ["11:00-11:40", "İNGZ Ö.SMN", "KİMY D.ATŞ", "İNGZ Ö.SMN", "COĞ O.ADG", "9 Ş.KTI"],
+            ["11:50-12:30", "1 M.ASL", "RESM H.ÇLK", "MAT H.SYK", "TDE Y.ESR", "MAT H.SYK"],
+            ["13:20-14:00", "REHB M.YMŞ", "RESM H.ÇLK", "MAT H.SYK", "TDE Y.ESR", "MAT H.SYK"],
+            ["14:10-14:50", "TARH M.ÇLŞ", "MAT H.SYK", "İYS23 A.TNÇ", "BEDEN1 M.KTG", "DKAB1 F.YŞL"],
+            ["15:00-15:40", "TARH M.ÇLŞ", "MAT H.SYK", "İYS23 A.TNÇ", "BEDEN1 M.KTG", "DKAB1 F.YŞL"]
+        ];
+
+        const exams = [
+            {t: "2025-12-29T08:30:00", s: "2. DERS", n: "BİYOLOJİ / ADABI MUAŞERET"},
+            {t: "2025-12-30T10:10:00", s: "3. DERS", n: "İNGİLİZCE / METİN TAHLİLLERİ"},
+            {t: "2025-12-31T08:30:00", s: "2. DERS", n: "TARİH / PEYGAMBERİMİZİN HAYATI"},
+            {t: "2026-01-02T08:30:00", s: "2. DERS", n: "T.D. EDEBİYATI / COĞRAFYA"},
+            {t: "2026-01-05T10:10:00", s: "3. DERS", n: "KİMYA / ALMANCA"},
+            {t: "2026-01-06T08:30:00", s: "2. DERS", n: "DİN KÜLTÜRÜ / SAĞLIK BİLGİSİ"},
+            {t: "2026-01-07T10:10:00", s: "3. DERS", n: "MATEMATİK"},
+            {t: "2026-01-08T08:30:00", s: "2. DERS", n: "FİZİK"},
+            {t: "2026-01-09T11:00:00", s: "4. DERS", n: "DÜŞÜNME EĞİTİMİ"}
+        ];
+
+        const quotes = [
+            "Niyet hayır, akıbet hayır. - Somuncu Baba",
+            "Güzel bakan güzel görür. - Somuncu Baba",
+            "Sabır kurtuluşun anahtarıdır.",
+            "Edep her türlü hayrın başıdır."
+        ];
+
+        // --- FONKSİYONLAR ---
+        function handleLogin() {
+            const name = document.getElementById('log-name').value.trim().toUpperCase();
+            const no = parseInt(document.getElementById('log-no').value);
+            const user = students.find(s => s.a === name && s.n === no);
+
+            if (user) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                document.getElementById('welcome-text').innerText = `Hoş geldin, ${user.a}!`;
+                
+                if(user.n === 840 || user.n === 832) {
+                    document.getElementById('admin-panel').style.display = 'block';
+                }
+                initPortal();
+            } else { alert("Giriş bilgileri hatalı!"); }
+        }
+
+        function initPortal() {
+            renderSchedule();
+            renderExams();
+            renderStudents();
+            setDailyNobet();
+            setInterval(updateClock, 1000);
+            setInterval(updateCountdown, 1000);
+            getWeather();
+            
+            const qIdx = Math.floor(new Date().getDate() % quotes.length);
+            document.getElementById('daily-quote').innerText = quotes[qIdx];
+        }
+
+        function renderSchedule() {
+            const body = document.getElementById('schedule-body');
+            body.innerHTML = lessons.map(row => `
+                <tr>
+                    <td style="color:var(--neon-blue); font-weight:bold;">${row[0]}</td>
+                    ${row.slice(1).map(cell => {
+                        const [d, t] = cell.split(' ');
+                        return `<td>${d} <span class="t-teacher">${t || ''}</span></td>`;
+                    }).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function renderExams() {
+            const body = document.getElementById('exam-table-body');
+            body.innerHTML = exams.map(e => {
+                const d = new Date(e.t).toLocaleDateString('tr-TR');
+                return `<tr><td>${d}</td><td>${e.s}</td><td style="color:var(--neon-pink)">${e.n}</td></tr>`;
+            }).join('');
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const next = exams.find(e => new Date(e.t) > now);
+            if(next) {
+                const diff = new Date(next.t) - now;
+                const d = Math.floor(diff/86400000);
+                const h = Math.floor((diff%86400000)/3600000);
+                const m = Math.floor((diff%3600000)/60000);
+                const s = Math.floor((diff%60000)/1000);
+                document.getElementById('exam-name').innerText = next.n + " (" + next.s + ")";
+                document.getElementById('exam-timer').innerText = `${d}G ${h}S ${m}D ${s}SN`;
+            }
+        }
+
+        function setDailyNobet() {
+            const dayIdx = Math.floor(new Date() / 86400000) % students.length;
+            document.getElementById('nobetci-names').innerText = `🧤 ${students[dayIdx].a} & ${students[(dayIdx+1)%students.length].a}`;
+        }
+
+        function renderStudents() {
+            document.getElementById('student-list-body').innerHTML = students.map(s => `
+                <tr>
+                    <td>${s.n}</td><td>${s.a}</td>
+                    <td>${s.c === 'E' ? '👦' : '👧'}</td>
+                    <td style="color:#00ff00">${s.n === 868 ? 'EVDE EĞİTİM' : 'AKTİF'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('tr-TR');
+            document.getElementById('date').innerText = now.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'});
+        }
+
+        function addNews() {
+            const val = document.getElementById('new-announcement').value;
+            if(val) {
+                const li = document.createElement('li');
+                li.innerText = val;
+                document.getElementById('news-list').prepend(li);
+                document.getElementById('new-announcement').value = "";
+                alert("Duyuru yayınlandı!");
+            }
+        }
+
+        function openPoll() {
+            const cat = document.getElementById('poll-category').value;
+            if(cat) {
+                document.getElementById('poll-area').innerHTML = `
+                    <p style="color:var(--neon-blue)">🔥 Kategori: <b>${cat}</b></p>
+                    <button class="btn-action" style="padding:10px" onclick="alert('Oyunuz Kaydedildi!')">OY VER (İSİM SEÇ)</button>
+                `;
+                document.getElementById('poll-category').value = "";
+            }
+        }
+
+        function sendMsg() {
+            alert("Mesajınız başkanlık ofisine iletildi.");
+            document.getElementById('msg-body').value = "";
+        }
+
+        async function getWeather() {
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=38.36&longitude=34.03&current_weather=true');
+                const data = await res.json();
+                document.getElementById('temp').innerText = "Aksaray " + Math.round(data.current_weather.temperature) + "°C";
+            } catch { document.getElementById('temp').innerText = "Aksaray 12°C"; }
+        }
+    </script>
+</body>
+</html>
